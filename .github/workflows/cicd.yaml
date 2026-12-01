@@ -35,8 +35,14 @@ jobs:
           context: ./flask-app
           push: ${{ github.ref == 'refs/heads/main' }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - run: helm lint flask-chart
   deploy:
-    needs: build
+    needs: [build, lint]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
